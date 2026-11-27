@@ -17,6 +17,16 @@ echo -n "$CONDUIT_OP_NODE_L2_ENGINE_AUTH_RAW" > "$OP_NODE_L2_ENGINE_AUTH"
 
 mkdir -p $RETH_DATA_DIR
 
+if [ ! -d "$RETH_DATA_DIR" ]; then
+        echo "$RETH_DATA_DIR missing, running init"
+        echo "Initializing genesis."
+        op-reth --verbosity="$VERBOSITY" init \
+                --chain=metal \
+                --datadir="$RETH_DATA_DIR"
+else
+        echo "$RETH_DATA_DIR exists."
+fi
+
 exec op-reth node \
 --datadir="$RETH_DATA_DIR" \
 --log.stdout.filter="$VERBOSITY" \
@@ -34,11 +44,11 @@ exec op-reth node \
 --ws.origins="*" \
 --ws.api=debug,eth,net \
 --metrics=0.0.0.0:"$METRICS_PORT" \
---full \
 --disable-discovery \
 --max-outbound-peers=100 \
 --nat=extip:"$HOST_IP" \
 --chain=metal \
 --rollup.sequencer-http="$OP_RETH_SEQUENCER_HTTP" \
 --port="$P2P_PORT" \
+--bootnodes=enode://4f8065d3e7b706d63aa97116fe81379302d6172d126372720f0736b013cf26f18680fb3e9601df67dc9cf739c70294ec1f1a6ad1339ff2182d9e1896b58a5e45@8.231.252.245:30303 \
 $ADDITIONAL_ARGS # intentionally unquoted
